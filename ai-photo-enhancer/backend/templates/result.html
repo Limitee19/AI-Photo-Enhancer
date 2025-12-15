@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhancement Result - AI Photo Enhancer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <!-- Image Comparison Slider Script -->
+    <script defer src="https://unpkg.com/img-comparison-slider@7/dist/index.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/img-comparison-slider@7/dist/styles.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#4F46E5',
+                        secondary: '#1E1B4B',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        img-comparison-slider {
+            --divider-color: #6366f1;
+            --default-handle-color: #6366f1;
+            --handle-size: 40px;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-900 text-white min-h-screen flex flex-col font-sans">
+
+    <!-- Navbar -->
+    <nav
+        class="w-full py-6 px-10 flex justify-between items-center backdrop-blur-md bg-white/5 fixed top-0 z-50 border-b border-white/10">
+        <a href="/"
+            class="text-2xl font-bold tracking-tight bg-gradient-to-r from-blue-400 to-indigo-500 bg-clip-text text-transparent cursor-pointer">
+            AI Enhancer
+        </a>
+    </nav>
+
+    <!-- Content -->
+    <main class="flex-grow flex flex-col items-center justify-center pt-24 pb-12 px-4">
+
+        <h2 class="text-3xl font-bold mb-8">Enhancement Complete</h2>
+
+        <!-- Comparison Slider -->
+        <div class="w-full max-w-6xl mx-auto bg-slate-800/50 p-4 rounded-3xl border border-white/10 shadow-2xl overflow-hidden relative"
+            style="max-width: min(90vw, 1200px);">
+            <img-comparison-slider class="rounded-xl w-full focus:outline-none"
+                style="--divider-color: #6366f1; --default-handle-color: #6366f1; --handle-size: 40px; display: block;">
+                <img slot="first" src="{{ original }}"
+                    style="width: 100%; height: auto; max-height: 70vh; object-fit: contain; display: block;"
+                    alt="Original Image" />
+                <img slot="second" src="{{ result }}"
+                    style="width: 100%; height: auto; max-height: 70vh; object-fit: contain; display: block;"
+                    alt="Enhanced Image" />
+            </img-comparison-slider>
+
+            <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-10 pointer-events-none">
+                <span class="bg-black/50 px-3 py-1 rounded-full text-sm backdrop-blur-sm">Original</span>
+                <span class="bg-indigo-600/80 px-3 py-1 rounded-full text-sm backdrop-blur-sm font-bold">Enhanced</span>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex gap-4 mt-8">
+            <a href="/" class="px-8 py-3 rounded-xl bg-white/10 hover:bg-white/20 transition font-medium">
+                Try Another
+            </a>
+            <a href="{{ result }}" download
+                class="px-8 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:shadow-lg hover:shadow-indigo-500/30 transition font-bold flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                Download Result
+            </a>
+        </div>
+
+    </main>
+
+</body>
+
+</html>

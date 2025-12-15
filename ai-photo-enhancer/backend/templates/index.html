@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Photo Enhancer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#4F46E5',
+                        secondary: '#1E1B4B',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-900 text-white min-h-screen flex flex-col font-sans">
+    
+    <!-- Navbar -->
+    <nav class="w-full py-6 px-10 flex justify-between items-center backdrop-blur-md bg-white/5 fixed top-0 z-50 border-b border-white/10">
+        <div class="text-2xl font-bold tracking-tight bg-gradient-to-r from-blue-400 to-indigo-500 bg-clip-text text-transparent">
+            AI Enhancer
+        </div>
+        <div>
+            <a href="https://github.com/google-deepmind" target="_blank" class="text-slate-400 hover:text-white transition">GitHub</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex items-center justify-center relative pt-20">
+        <!-- Background Glow -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-indigo-600/20 rounded-full blur-[100px] -z-10"></div>
+
+        <div class="w-full max-w-2xl bg-slate-800/50 p-8 rounded-3xl border border-white/10 backdrop-blur-xl shadow-2xl">
+            <h1 class="text-4xl font-bold text-center mb-2">Enhance Your Photos</h1>
+            <p class="text-slate-400 text-center mb-8">Upscale, Denoise, and Restore faces with AI.</p>
+            
+            <form id="uploadForm" class="space-y-6">
+                <!-- Dropzone -->
+                <div id="dropzone" class="w-full h-64 border-2 border-dashed border-indigo-500/30 rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:bg-white/5 transition group relative overflow-hidden">
+                    <input type="file" name="image" id="fileInput" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept="image/*" required>
+                    <div class="text-indigo-400 group-hover:scale-110 transition duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                        </svg>
+                    </div>
+                    <p class="text-slate-300 font-medium">Click or Drag & Drop Image</p>
+                    <p class="text-slate-500 text-sm mt-1" id="fileName">Supports JPG, PNG, WEBP</p>
+                </div>
+
+                <!-- Options -->
+                <div class="grid grid-cols-2 gap-4">
+                    <label class="flex items-center space-x-3 p-4 bg-white/5 rounded-xl border border-white/5 cursor-pointer hover:border-indigo-500/50 transition">
+                        <input type="checkbox" name="mode" value="superres_4x" class="w-5 h-5 accent-indigo-500 rounded text-indigo-500 focus:ring-0" checked>
+                        <div>
+                            <span class="block font-semibold">Super-Resolution 4x</span>
+                            <span class="text-xs text-slate-400">Increase resolution & detail</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-center space-x-3 p-4 bg-white/5 rounded-xl border border-white/5 cursor-pointer hover:border-indigo-500/50 transition">
+                        <input type="checkbox" name="mode" value="face_restore" class="w-5 h-5 accent-indigo-500 rounded text-indigo-500 focus:ring-0">
+                        <div>
+                            <span class="block font-semibold">Face Restoration</span>
+                            <span class="text-xs text-slate-400">Fix blurry faces</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-center space-x-3 p-4 bg-white/5 rounded-xl border border-white/5 cursor-pointer hover:border-indigo-500/50 transition">
+                        <input type="checkbox" name="mode" value="denoise" class="w-5 h-5 accent-indigo-500 rounded text-indigo-500 focus:ring-0">
+                        <div>
+                            <span class="block font-semibold">Denoise</span>
+                            <span class="text-xs text-slate-400">Remove grain/noise</span>
+                        </div>
+                    </label>
+
+                     <label class="flex items-center space-x-3 p-4 bg-white/5 rounded-xl border border-white/5 cursor-pointer hover:border-indigo-500/50 transition">
+                        <input type="checkbox" name="mode" value="superres_2x" class="w-5 h-5 accent-indigo-500 rounded text-indigo-500 focus:ring-0">
+                        <div>
+                            <span class="block font-semibold">Super-Resolution 2x</span>
+                            <span class="text-xs text-slate-400">Light upscaling</span>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" id="submitBtn" class="w-full py-4 bg-gradient-to-r from-indigo-600 to-violet-600 rounded-xl font-bold text-lg hover:shadow-lg hover:shadow-indigo-500/30 transition transform active:scale-95 flex justify-center items-center">
+                    <span id="btnText">Enhance Image</span>
+                    <!-- Loader Spinner (Hidden by default) -->
+                    <svg id="loader" class="animate-spin ml-3 h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
